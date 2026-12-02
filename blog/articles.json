@@ -1,0 +1,20 @@
+{
+  "articles": [
+    {
+      "slug": "welcome",
+      "title": "Why this blog exists",
+      "date": "2026-12-02",
+      "summary": "What this blog covers and how each article is tied to CISSP continuing education.",
+      "domains": [
+        1
+      ],
+      "cpe": 0,
+      "group": "A",
+      "activity": "Authoring / publishing",
+      "status": "draft",
+      "readingMinutes": 2,
+      "published": true,
+      "references": []
+    }
+  ]
+}
