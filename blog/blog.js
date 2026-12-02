@@ -27,6 +27,7 @@
   }
   function domTag(n) { return 'D' + n; }
   function domList(ds) { return (ds || []).map(function (n) { return domTag(n) + ' ' + DOMAINS[n]; }); }
+  function cpeText(n) { return (n === null || n === undefined || n === '') ? 'TBD' : num(n); }
   function num(n) { return (Math.round((Number(n) || 0) * 100) / 100).toString(); }
 
   function load() {
@@ -35,7 +36,7 @@
       .then(function (data) {
         return (data.articles || [])
           .filter(function (p) { return p.published !== false; })
-          .sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+          .sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
       });
   }
 
@@ -85,7 +86,7 @@
       var rows = [['Date', 'Title', 'URL', 'CISSP Domains', 'CPE Group', 'CPE Credits', 'Status']];
       posts.forEach(function (p) {
         rows.push([p.date, p.title, new URL('articles/' + p.slug + '.html', base).href,
-          domList(p.domains).join('; '), p.group || 'A', num(p.cpe), STATUS[p.status] || '']);
+          domList(p.domains).join('; '), p.group || 'A', cpeText(p.cpe), STATUS[p.status] || '']);
       });
       var csv = rows.map(function (r) {
         return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',');
@@ -104,7 +105,8 @@
     if (!p) { panel.innerHTML = '<h3>CPE RECORD</h3><p class="note">No entry for “' + esc(slug) + '” in articles.json.</p>'; return; }
 
     var meta = document.getElementById('post-meta');
-    if (meta) meta.innerHTML = '<span>' + fmtDate(p.date) + '</span><span class="dom">' +
+    if (meta) meta.innerHTML = '<span>' + fmtDate(p.date) + '</span>' +
+      (p.author ? '<span>' + esc(p.author.toUpperCase()) + '</span>' : '') + '<span class="dom">' +
       (p.domains || []).map(domTag).join(' · ') + '</span>' +
       (p.readingMinutes ? '<span>' + esc(p.readingMinutes) + ' MIN READ</span>' : '');
 
@@ -118,7 +120,7 @@
       '<dt>DOMAIN</dt><dd>' + domList(p.domains).map(esc).join('<br>') + '</dd>' +
       '<dt>ACTIVITY</dt><dd>' + esc(p.activity || 'Authoring / publishing') + '</dd>' +
       '<dt>GROUP</dt><dd>' + esc(p.group || 'A') + '</dd>' +
-      '<dt>CREDITS</dt><dd>' + num(p.cpe) + '</dd>' +
+      '<dt>CREDITS</dt><dd>' + cpeText(p.cpe) + '</dd>' +
       '<dt>PUBLISHED</dt><dd>' + fmtDate(p.date) + '</dd>' +
       '<dt>STATUS</dt><dd>' + esc(STATUS[p.status] || '—') + '</dd>' +
       '</dl>' +

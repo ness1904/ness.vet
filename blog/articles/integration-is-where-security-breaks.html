@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Most security failures start where two components meet. Four integration failure patterns, and why every interface should be treated as a contract.">
+<title>Integration Is Where Security Breaks | NESS.VET</title>
+<link rel="stylesheet" href="../blog.css">
+</head>
+<body data-slug="integration-is-where-security-breaks">
+
+<div class="wrap nav">
+  <a class="brand" href="../../index.html"><div class="brand-mark">N</div><div class="brand-name">NESS</div></a>
+  <div class="nav-links">
+    <a href="../../index.html">Home</a>
+    <a href="../../about.html">About</a>
+    <a href="../../services.html">Services</a>
+    <a href="../../insights.html">Insights</a>
+    <a href="../index.html" class="active">Blog</a>
+    <a href="../../index.html#contact">Contact</a>
+  </div>
+  <div class="status"><span class="status-dot"></span>AVAILABLE FOR ENGAGEMENTS</div>
+</div>
+
+<div class="titleblock">
+  <div class="wrap">
+    <span><b>DOC</b> NESS–BLOG</span>
+    <span><b>CLASS</b> UNCLASSIFIED — PUBLIC</span>
+  </div>
+</div>
+
+<section class="page-head">
+  <div class="wrap">
+    <a class="back" href="../index.html">← ALL ARTICLES</a>
+    <div class="post-meta" id="post-meta"></div>
+    <h1>Integration Is Where Security Breaks</h1>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap article">
+    <article class="prose">
+      <h2>The seam is the target</h2>
+      <p>Most security failures do not start inside a component. They start where two components meet.</p>
+      <p>Each subsystem can pass its own review. The radio is hardened. The ground station is patched. The network has its boundary controls. Then the pieces are connected under schedule pressure, and the security posture of the whole turns out to be weaker than any single part.</p>
+      <p>A common pattern: a sensor feed and a mission planning system each pass their own security assessment. To get data flowing before a test event, the team stands up a direct connection and a shared service account. The test succeeds. The connection is never reviewed, the account is never removed, and the boundary between two trust levels now has an unlogged path through it.</p>
+      <p>This piece covers why integration is where security breaks, the four patterns behind most of those failures, and a simple discipline that prevents them: treat every interface as a contract.</p>
+
+      <h2>Why the seams are the weak point</h2>
+      <p>Security is usually assessed one system at a time. Each system gets its own boundary, its own control set, and its own owner. The interfaces between systems belong to everyone, which in practice means they belong to no one.</p>
+      <p>Every component is built on assumptions about its neighbors. The receiving system assumes the data was validated upstream. The sending system assumes the receiver will reject anything malformed. Both assume the link between them is trusted. Each assumption is reasonable alone. Together they leave a gap nobody tested.</p>
+      <p>Integration is also when schedule pressure peaks. Teams open a port “just for testing,” share a service account to get data flowing, or defer a control to the next increment. Those shortcuts are made at the exact moment the system is most exposed and least documented.</p>
+      <p>This is the CISSP principle of secure design applied to the real world: the security of a system of systems is set by its interfaces, not by its strongest component.</p>
+
+      <h2>What the standards already say</h2>
+      <p>None of this is a new idea. The major frameworks have been pointing at the seams for years. Programs just tend to read them one system at a time.</p>
+      <p><strong>Security is a property of the whole system.</strong> NIST SP 800-160 Vol. 1 Rev. 1, <em>Engineering Trustworthy Secure Systems</em> (November 2022), treats security as an emergent property of a system rather than a feature of any one component. If security emerges from how parts interact, then the interactions are where it is won or lost. The same publication places systems security engineering inside systems engineering, so security trades are made alongside cost, schedule, and performance instead of after them.</p>
+      <p><strong>Information exchanges need agreements, not assumptions.</strong> NIST SP 800-47 Rev. 1, <em>Managing the Security of Information Exchanges</em> (July 2021), covers how to identify exchanges between systems, how to protect information before, during, and after the exchange, and which agreements should govern it. It lays out a four-phase method for managing those exchanges over their life. Most programs apply it only to connections between organizations. The same discipline works just as well for interfaces inside a single program.</p>
+      <p><strong>Trust is never implied by location.</strong> NIST SP 800-207, <em>Zero Trust Architecture</em>, starts from the premise that no connection is trusted just because of where it sits on the network. Every request is authenticated and authorized on its own merits. That is the direct answer to the most common integration assumption: “it is on our network, so it is safe.”</p>
+      <p>Read together, these say the same thing this article does. Define the boundary, agree on the terms, verify every crossing, and keep doing it for as long as the interface exists.</p>
+
+      <h2>Four ways integration breaks security</h2>
+      <h3>Unclear trust zones</h3>
+      <p>When two systems connect, someone has to decide whether the link crosses a trust boundary. Often nobody does. Data moves from a lower-trust zone into a higher one without inspection, because each side assumed the other was in charge of it. If you cannot draw the boundary on a diagram, you cannot enforce it.</p>
+      <h3>Undocumented interfaces</h3>
+      <p>The interface control document describes the interfaces someone planned. The running system also has the ones someone needed: a debug port, a maintenance path, a file share for moving logs. Undocumented interfaces are never in the threat model, so they never get controls. They are found later, usually by an assessor or an attacker.</p>
+      <h3>Temporary access that stays</h3>
+      <p>Integration runs on access. Engineers get elevated rights, shared accounts appear, firewall rules open up. Each is meant to be temporary, and few come with an expiration date or an owner who will remove them. Months later, the test account is still active and nobody remembers why. This is least privilege eroding one exception at a time.</p>
+      <h3>Controls that lag delivery</h3>
+      <p>Capability ships on the integration schedule. Logging, monitoring, and hardening often follow on a slower one. The gap between “it works” and “it is secured” can last for months, and during that window the system is live, connected, and unwatched.</p>
+      <p>These patterns compound. The undocumented interface is usually the one carrying temporary access, and it is usually the last place monitoring arrives.</p>
+
+      <h2>Warning signs to look for</h2>
+      <p>Each pattern leaves traces you can spot in a design review or a walk-through, long before an assessor finds them.</p>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>PATTERN</th><th>WHAT YOU WILL SEE</th><th>QUESTION TO ASK</th></tr></thead>
+        <tbody>
+          <tr><td>Unclear trust zones</td><td>Architecture diagrams with no boundaries drawn, or one big “enclave” box</td><td>“Where does trust change on this diagram, and what checks the data there?”</td></tr>
+          <tr><td>Undocumented interfaces</td><td>Open ports or active connections with no matching entry in the interface documentation</td><td>“Show me everything this system talks to, not just what the ICD lists.”</td></tr>
+          <tr><td>Temporary access that stays</td><td>Shared or generic accounts, firewall rules with no ticket, admin rights granted “for integration”</td><td>“Who owns this exception, and when does it expire?”</td></tr>
+          <tr><td>Controls that lag delivery</td><td>“Logging is in the next increment,” hardening scheduled after the test event</td><td>“If this were attacked today, how would we know?”</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>If the answer to any of these questions is a pause, you have found a seam worth fixing.</p>
+
+      <h2>Treat every interface as a contract</h2>
+      <p>The fix is not a new tool. It is a habit: no interface goes live until four questions have written answers. Together those answers form a contract between the two sides.</p>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>TERM</th><th>QUESTION IT ANSWERS</th><th>WHAT GOOD LOOKS LIKE</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Owner</strong></td><td>Who is accountable for this interface?</td><td>One named role, not “the integration team”</td></tr>
+          <tr><td><strong>Boundary</strong></td><td>What trust levels does it connect, and what crosses?</td><td>Zones on a diagram, allowed data types and directions listed</td></tr>
+          <tr><td><strong>Failure behavior</strong></td><td>What happens when it is degraded, flooded, or fed bad data?</td><td>Fails closed or degrades predictably, and was tested that way</td></tr>
+          <tr><td><strong>Audit evidence</strong></td><td>How do we prove it is working as intended?</td><td>Logs that are collected, reviewed, and tied to the interface</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>The contract also covers the exceptions. Any temporary access or deferred control is written into it with an owner and an expiration date, so it cannot quietly become permanent.</p>
+      <p>None of this is new to anyone who has studied for the CISSP. It is defense in depth, least privilege, and accountability applied to the place they are most often skipped.</p>
+
+      <h2>The contract across the lifecycle</h2>
+      <p>An interface contract is not a document you write once at design review. It has to hold from the first sketch to the day the connection is removed. It helps to think in four phases, the same shape NIST uses for information exchanges.</p>
+      <p><strong>Plan.</strong> Decide whether the interface should exist at all. Identify what data crosses it, at what sensitivity, in which direction. Name the owner and draw the boundary before anyone writes code.</p>
+      <p><strong>Establish.</strong> Build the interface to the contract. Implement the boundary controls, set up logging, and test failure behavior before the interface carries live data. Any shortcut taken to meet a test date goes into the contract as a dated exception.</p>
+      <p><strong>Maintain.</strong> Review the contract whenever either side changes. A software update, a new data type, or a new consumer can quietly change what crosses the boundary. Check exceptions against their expiration dates and confirm that the audit evidence is still being collected and read.</p>
+      <p><strong>Disconnect.</strong> Retire the interface deliberately. Remove accounts, close rules, revoke credentials, and archive the evidence. Interfaces that are abandoned rather than removed become the undocumented interfaces of the next program.</p>
+      <p>The last phase is the one most often skipped. Systems are rarely decommissioned cleanly, and every leftover connection is an open door that nobody is watching.</p>
+
+      <h2>Putting it into practice</h2>
+      <p>Before the next integration event, run through these five checks. Each takes minutes. Skipping them can cost months.</p>
+      <ol>
+        <li><strong>Inventory every interface, including the unplanned ones.</strong> Compare the interface documentation against what is actually listening and connected.</li>
+        <li><strong>Draw the trust boundaries.</strong> Mark every place data crosses from one trust level to another, and name the control that inspects it.</li>
+        <li><strong>Assign an owner to each interface.</strong> If nobody will take ownership, it is not ready to go live.</li>
+        <li><strong>Put an expiration date on every exception.</strong> Temporary accounts, open rules, and deferred controls each get an owner and a removal date, and someone checks.</li>
+        <li><strong>Test failure, not just function.</strong> Feed the interface malformed data, drop the link, and flood it, then confirm it fails the way the contract says.</li>
+      </ol>
+      <p>Make the result part of your definition of done. An interface without a completed contract is not finished, whatever the functional test says.</p>
+
+      <h2>Objections you will hear</h2>
+      <p>Anyone who pushes for interface contracts on a busy program will hear some version of these. Each has a reasonable answer.</p>
+      <h3>“We don’t have time for this before the test event.”</h3>
+      <p>The contract takes less time than the rework. Answering four questions per interface is an afternoon. Untangling an unowned connection after an assessment finding can cost weeks and push a milestone. If time is truly short, write the shortcut down as an exception with a date. That costs minutes.</p>
+      <h3>“The ICD already covers it.”</h3>
+      <p>An interface control document describes what the interface does. It rarely says who owns its security, how it should fail, or what evidence proves it is working. The contract does not replace the ICD. It adds the security terms the ICD leaves out.</p>
+      <h3>“It’s all on the same network, so it’s trusted.”</h3>
+      <p>Location is not authorization. If one system on that network is compromised, every implicit trust relationship becomes a path for the attacker. This is the assumption zero trust exists to remove.</p>
+      <h3>“Security will sign off at the end.”</h3>
+      <p>By the end, the architecture is fixed and every finding is expensive. Security that arrives after integration can only document risk, not design it out. Contracts move those decisions to the point where changing them is still cheap.</p>
+
+      <h2>How to measure progress</h2>
+      <p>What gets measured gets owned. Four simple numbers show whether the seams on a program are getting safer or just getting busier.</p>
+      <ul>
+        <li><strong>Contract coverage.</strong> The share of live interfaces with a completed contract. The goal is 100 percent before any interface carries operational data.</li>
+        <li><strong>Unplanned interface count.</strong> Connections found in scans or reviews that are not in the documentation. This should trend toward zero, and each one found should get a contract or be removed.</li>
+        <li><strong>Exceptions past due.</strong> Temporary access and deferred controls that have passed their expiration date. Any number above zero means the exception process is not being enforced.</li>
+        <li><strong>Failure tests run.</strong> The share of interfaces that have been tested under degraded or hostile conditions, not just under normal ones.</li>
+      </ul>
+      <p>These fit on one slide at a program review. They also give leadership a way to see integration risk that is usually invisible until something breaks.</p>
+
+      <h2>The takeaway</h2>
+      <p>Components rarely fail security on their own. Systems fail at the seams, where ownership blurs, assumptions go unchecked, and shortcuts pile up under schedule pressure.</p>
+      <p>Treat every interface as a contract with an owner, a boundary, a defined failure behavior, and audit evidence. That one habit closes most of the gaps that integration opens.</p>
+      <div class="lens"><b>LENS —</b> treat interfaces like contracts: owner, boundary, failure behavior, audit evidence.</div>
+      <p>If your program is heading into an integration milestone and you want an independent look at its interfaces, <a href="../../index.html#contact">start a conversation</a>.</p>
+    </article>
+
+    <!-- CPE record is filled in automatically from articles.json -->
+    <aside class="cpe-panel" id="cpe-record"><h3>CPE RECORD</h3></aside>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 NESS.VET</span>
+    <span>MISSION COMMUNICATIONS · SECURE SYSTEMS · PROGRAM GOVERNANCE</span>
+  </div>
+</footer>
+
+<script src="../blog.js"></script>
+</body>
+</html>
