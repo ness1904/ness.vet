@@ -3,6 +3,7 @@
     {
       "slug": "integration-is-where-security-breaks",
       "title": "Integration Is Where Security Breaks",
+      "type": "article",
       "author": "Loc Nguyen",
       "date": "2026-12-02",
       "summary": "Most security failures start where two components meet, not inside either one. Four integration failure patterns, the warning signs, and why every interface should be treated as a contract.",
