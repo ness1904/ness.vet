@@ -1,0 +1,34 @@
+{
+  "articles": [
+    {
+      "slug": "integration-is-where-security-breaks",
+      "title": "Integration Is Where Security Breaks",
+      "type": "article",
+      "author": "Loc Nguyen",
+      "date": "2026-12-02",
+      "summary": "Most security failures start where two components meet, not inside either one. Four integration failure patterns, the warning signs, and why every interface should be treated as a contract.",
+      "domains": [
+        3,
+        4,
+        5,
+        7
+      ],
+      "readingMinutes": 9,
+      "published": true,
+      "references": [
+        {
+          "title": "NIST SP 800-160 Vol. 1 Rev. 1, Engineering Trustworthy Secure Systems (Nov 2022)",
+          "url": "https://csrc.nist.gov/pubs/sp/800/160/v1/r1/final"
+        },
+        {
+          "title": "NIST SP 800-47 Rev. 1, Managing the Security of Information Exchanges (Jul 2021)",
+          "url": "https://csrc.nist.gov/pubs/sp/800/47/r1/final"
+        },
+        {
+          "title": "NIST SP 800-207, Zero Trust Architecture (Aug 2020)",
+          "url": "https://csrc.nist.gov/pubs/sp/800/207/final"
+        }
+      ]
+    }
+  ]
+}
