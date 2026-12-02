@@ -107,3 +107,5 @@ footer .wrap{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:1
 .table-scroll{ overflow-x:auto; }
 .prose th{ white-space:nowrap; }
 .prose > :first-child{ margin-top:0; }
+.prose .abstract{ font-size:15.5px; color:var(--text-dim); background:var(--panel); border:1px solid var(--border); border-left:2px solid var(--teal); padding:16px 18px; }
+.prose td strong{ white-space:normal; }

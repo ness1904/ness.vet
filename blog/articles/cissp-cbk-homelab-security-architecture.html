@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A working homelab mapped onto the eight CISSP domains: the architecture, the controls in each domain, three real failures, and how zero trust, contingency planning and CI hardening scale down to one owner.">
+<title>Applying the CISSP CBK to a Homelab: Security Architecture Lessons from NESS | NESS.VET</title>
+<link rel="stylesheet" href="../blog.css">
+</head>
+<body data-slug="cissp-cbk-homelab-security-architecture">
+
+<div class="wrap nav">
+  <a class="brand" href="../../index.html"><div class="brand-mark">N</div><div class="brand-name">NESS</div></a>
+  <div class="nav-links">
+    <a href="../../index.html">Home</a>
+    <a href="../../about.html">About</a>
+    <a href="../../services.html">Services</a>
+    <a href="../../insights.html">Insights</a>
+    <a href="../index.html" class="active">Blog</a>
+    <a href="../../index.html#contact">Contact</a>
+  </div>
+  <div class="status"><span class="status-dot"></span>AVAILABLE FOR ENGAGEMENTS</div>
+</div>
+
+<div class="titleblock">
+  <div class="wrap">
+    <span><b>DOC</b> NESS–BLOG</span>
+    <span><b>CLASS</b> UNCLASSIFIED — PUBLIC</span>
+  </div>
+</div>
+
+<section class="page-head">
+  <div class="wrap">
+    <a class="back" href="../index.html">← ALL ARTICLES</a>
+    <div class="post-meta" id="post-meta"></div>
+    <h1>Applying the CISSP CBK to a Homelab: Security Architecture Lessons from NESS</h1>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap article">
+    <article class="prose">
+      <p class="abstract"><strong>Abstract.</strong> This article maps a working homelab, NESS, onto the eight domains of the CISSP Common Body of Knowledge. It covers the lab’s architecture, the controls applied in each domain, three real failures and what they taught, and how three public frameworks (NIST SP 800-207 for zero trust, NIST SP 800-34 for contingency planning, and GitHub’s Actions hardening guidance) scale down to a single-owner environment. The aim is a practical model other practitioners can copy: write decisions down, map them to the domains, and keep an honest list of the gaps.</p>
+
+      <h2>Introduction</h2>
+      <p>A homelab is the cheapest place to practice the CISSP mindset, because every shortcut you take is yours to live with. When I passed the CISSP in 2026, I realized NESS had already pushed me through most of the eight domains. I just hadn’t been naming them.</p>
+      <p>The exam tests breadth: candidates need experience in at least two of the eight domains, and the exam covers all of them. Breadth fades quickly without practice. A small system you own end to end forces you to make the trade-offs between security, reliability and cost yourself, and to live with the results. That’s the depth the exam can’t give you.</p>
+
+      <h2>The architecture</h2>
+      <p>NESS is a handful of small machines, each with one job, joined by a private overlay network with nothing exposed to the internet. The roles matter more than the hardware.</p>
+      <p>Everything that matters lives inside the overlay. The only way into production is an authorized deploy from GitHub, and production backs itself up before every change.</p>
+      <ul>
+        <li><strong>Production node (g9).</strong> Runs the apps: PELOCEE, a market-intelligence and decision-support service, and Underworld, a separate portfolio service. It also hosts the monitoring stack: Prometheus, Grafana, Loki and Uptime Kuma. No CI jobs are allowed to run here.</li>
+        <li><strong>Control node (g13).</strong> The development workstation and the Ansible control node. Ansible is the single authority for configuration, so no server is hand-tuned.</li>
+        <li><strong>CI worker (g35).</strong> Runs the self-hosted GitHub Actions runners. It holds no production keys and has no path to deploy.</li>
+        <li><strong>Local AI node (GZERO).</strong> A GPU box running Ollama for private inference. It’s reachable only inside the tailnet and treated as advisory, never authoritative.</li>
+        <li><strong>Backup tier (g64).</strong> An HP Z640 with mirrored 2 TB drives, plus a separate NAS for snapshots.</li>
+        <li><strong>Network.</strong> A managed switch, an ISP router and a Tailscale overlay for all admin access. GitHub stays the source of truth for code, issues and branch protection.</li>
+      </ul>
+      <p>Code flows one way: a commit lands in GitHub, CI runs on a NESS-owned runner, and deployment to production is a separate, explicitly authorized step.</p>
+
+      <h2>Mapping NESS to the eight CISSP domains</h2>
+      <p>Every CISSP domain shows up somewhere in the lab, usually as a rule I wrote down after getting burned once.</p>
+      <p>The mapping touches all eight domains, but the hands-on weight falls on Domain 3 (Security Architecture and Engineering), Domain 7 (Security Operations) and Domain 8 (Software Development Security). Domains 1, 2, 4 and 5 show up mostly as documented decisions and known gaps.</p>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>CISSP DOMAIN</th><th>WHAT NESS DOES</th><th>THE PRINCIPLE BEHIND IT</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1. Security and Risk Management</strong></td><td>Decisions live in written ADRs with explicit non-goals. Priorities are ranked: reliability, maintainability, security, cost, then everything else.</td><td>Governance and documented risk acceptance. Saying what you won’t build is a control too.</td></tr>
+          <tr><td><strong>2. Asset Security</strong></td><td>Local AI stays tailnet-only. Secrets live in mode-600 env files that get sourced, never printed. CI runners hold no production keys.</td><td>Classify data by where it may go, then keep it there.</td></tr>
+          <tr><td><strong>3. Security Architecture and Engineering</strong></td><td>One role per node, and CI is banned from production. Nodes fail closed until their transport is ready. Workstations use full-disk encryption.</td><td>Separation of duties, fail-secure defaults, defense in depth.</td></tr>
+          <tr><td><strong>4. Communication and Network Security</strong></td><td>All admin access rides a Tailscale overlay with nothing exposed publicly. VLANs, a firewall and internal DNS are still on the to-do list.</td><td>Zero trust over the network edge, plus an honest list of gaps.</td></tr>
+          <tr><td><strong>5. Identity and Access Management</strong></td><td>SSH is public-key only. The runner uses an unprivileged account. Each service gets its own read-only principal, and old identities are retired, not reused.</td><td>Least privilege and unique, auditable identities.</td></tr>
+          <tr><td><strong>6. Security Assessment and Testing</strong></td><td>Releases pass live acceptance gates, including checks that the system fails closed. Claims in reports are checked against the actual result.</td><td>Verify with evidence, not with what a commit message says.</td></tr>
+          <tr><td><strong>7. Security Operations</strong></td><td>Prometheus, Grafana and Loki watch everything. Every deploy takes a backup and a NAS snapshot first. Production deploys need explicit sign-off.</td><td>Monitoring, change management, and backups you can restore from.</td></tr>
+          <tr><td><strong>8. Software Development Security</strong></td><td>Third-party GitHub Actions are pinned to commit SHAs. Forked PRs never run automatically. Jobs run in rootless containers with timeouts.</td><td>Supply-chain controls and a hardened build pipeline.</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h2>Three lessons that taught me the domains</h2>
+      <p><strong>The DNS search domain that answered everything.</strong> On one workstation, a short hostname lookup kept returning a public IP. The network’s search domain resolved any name at all, so internal names never reached the private DNS. Name resolution is a trust decision, and a misconfigured one silently sends traffic somewhere else. That’s Domain 4 in one bug.</p>
+      <p><strong>A mirror is not a backup.</strong> The backup server mirrors two drives, and it’s tempting to stop there. A mirror protects against a dead disk, not against deletion, ransomware or a bad deploy. Off-site encrypted copies are still required. That’s the Domain 7 difference between availability and recoverability.</p>
+      <p><strong>The cleanup job that tried to delete production.</strong> An image-pruning step in the deploy script tried to remove the image production was running. Production stayed up, but the fix went through a pull request with tests (keep the active image, keep the previous one, never delete what’s in use) rather than a quick redeploy. Change management feels slow until the alternative is an outage you caused yourself.</p>
+
+      <h2>Scaling enterprise frameworks down to one owner</h2>
+      <p>Enterprise frameworks look like overkill for a basement rack, but their core ideas survive the trip down. The trick is to keep each framework’s question and drop its paperwork.</p>
+      <h3>Zero trust (NIST SP 800-207)</h3>
+      <p>NIST’s model of zero trust grants no implicit trust to a device or account just because of where it sits on the network or who owns it. Authentication and authorization happen before each session, not once at the perimeter.</p>
+      <p>In NESS, that means the home LAN is not a trusted zone. Admin access goes through the overlay, which authenticates every device. Each service then checks its own credentials: one app takes an API key, another a scoped bearer token for a named, read-only service principal. A device on the home Wi-Fi gets nothing for free.</p>
+      <p>The honest gap is that the overlay is doing most of the work. Without VLANs and a firewall policy, a compromised device on the LAN still sees more than it should. Zero trust is a direction, not a finish line.</p>
+      <h3>Contingency planning (NIST SP 800-34)</h3>
+      <p>SP 800-34 lays out seven steps, starting with a policy statement and a business impact analysis (BIA), then preventive controls, recovery strategies, the plan itself, and testing. A homelab can do a one-page version of each.</p>
+      <p>The BIA is the step I skipped, and the GPU node failure showed it. A one-page BIA for NESS would list each service, what depends on it, and how long it can be down. It would also have forced rough recovery time and recovery point objectives (RTO and RPO) for each critical service, and the AI node’s lack of a fallback would have been obvious before it failed. The resulting strategy is simple: back up before every deploy, keep snapshots on separate hardware, and plan an off-site copy and a restore drill.</p>
+      <h3>Build pipeline security (GitHub Actions hardening)</h3>
+      <p>GitHub’s guidance says pinning an action to a full-length commit SHA is the only way to use it as an immutable release. A tag can be moved to point at new code; a SHA can’t. NESS pins every third-party action this way.</p>
+      <p>Self-hosted runners raise the stakes, because a malicious job runs on your hardware, not GitHub’s. The NESS runner rules follow from that: an unprivileged account, a read-only default token, no production keys or vault passwords on the runner, no automatic runs for forked pull requests, rootless containers, job timeouts, and outbound-only networking. The rule underneath all of them is that CI fails closed and deployment is a separate, explicitly approved step. That’s separation of duties applied to a pipeline.</p>
+
+      <h2>What broke, and what’s next</h2>
+      <p>The biggest recent lesson was availability: when the GPU node died, every workflow that depended on local inference slowed down with it. One box was a single point of failure, and nothing in the design said so. In CISSP terms, that’s a business impact analysis I never wrote.</p>
+      <p>The next round of work comes straight from the gaps in the table:</p>
+      <ul>
+        <li><strong>Segment the network.</strong> Add VLANs, a real firewall policy and internal DNS, so the overlay isn’t the only boundary.</li>
+        <li><strong>Power and physical security.</strong> The rack has no UPS or PDU yet. A brownout or plain power loss is a bigger threat to this lab than most remote attackers. It’s a classic Domain 3 and Domain 7 gap, and enterprise frameworks treat it as foundational.</li>
+        <li><strong>Off-site backups.</strong> Encrypted copies outside the house, with a restore drill on the calendar.</li>
+        <li><strong>Redundant inference.</strong> A second local AI node, so losing one GPU degrades the system instead of stopping it.</li>
+        <li><strong>Dr.Ness.</strong> A research platform for citations and literature review, built on the same rules from day one rather than retrofitted.</li>
+      </ul>
+
+      <h2>If you want to do the same</h2>
+      <ul>
+        <li>Write one ADR for each major architectural decision, including its non-goals.</li>
+        <li>Map every control and every known gap to at least one CISSP domain.</li>
+        <li>Treat self-hosted CI as untrusted by default.</li>
+        <li>Make “back up before every change” and “run a restore drill” explicit operational controls.</li>
+        <li>Keep a living list of residual risks: the gaps that still exist.</li>
+      </ul>
+
+      <h2>The takeaway</h2>
+      <p>The CISSP is often called “a mile wide and an inch deep.” A homelab is where you go an inch deeper. If you’re a CISSP with a few spare machines, write your rules down as ADRs, map them to the domains, and keep an honest list of what’s missing. The gaps teach more than the parts that work.</p>
+      <p>I’ll keep writing up the next phases here as they land.</p>
+    </article>
+
+    <!-- Domains and references are filled in automatically from articles.json -->
+    <aside class="side-panel" id="article-details"></aside>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 NESS.VET</span>
+    <span>MISSION COMMUNICATIONS · SECURE SYSTEMS · PROGRAM GOVERNANCE</span>
+  </div>
+</footer>
+
+<script src="../blog.js"></script>
+</body>
+</html>
