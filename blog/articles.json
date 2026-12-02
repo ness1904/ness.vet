@@ -1,6 +1,48 @@
 {
   "articles": [
     {
+      "slug": "cissp-cbk-homelab-security-architecture",
+      "title": "Applying the CISSP CBK to a Homelab: Security Architecture Lessons from NESS",
+      "type": "article",
+      "author": "Loc Nguyen",
+      "date": "2026-12-02",
+      "summary": "A working homelab mapped onto the eight CISSP domains: the architecture, the controls in each domain, three real failures, and how zero trust, contingency planning and CI hardening scale down to one owner.",
+      "domains": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "readingMinutes": 8,
+      "published": true,
+      "references": [
+        {
+          "title": "ISC2. CISSP Certification Exam Outline.",
+          "url": "https://www.isc2.org/certifications/cissp/cissp-certification-exam-outline"
+        },
+        {
+          "title": "Rose, S., Borchert, O., Mitchell, S., Connelly, S. NIST SP 800-207, Zero Trust Architecture. NIST, August 2020.",
+          "url": "https://csrc.nist.gov/pubs/sp/800/207/final"
+        },
+        {
+          "title": "Swanson, M. et al. NIST SP 800-34 Rev. 1, Contingency Planning Guide for Federal Information Systems. NIST, May 2010.",
+          "url": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final"
+        },
+        {
+          "title": "GitHub. Secure use reference for GitHub Actions.",
+          "url": "https://docs.github.com/en/actions/reference/security/secure-use"
+        },
+        {
+          "title": "GitHub. GitHub Actions policy now supports blocking and SHA pinning actions. August 2025.",
+          "url": "https://github.blog/changelog/2025-08-15-github-actions-policy-now-supports-blocking-and-sha-pinning-actions/"
+        }
+      ]
+    },
+    {
       "slug": "integration-is-where-security-breaks",
       "title": "Integration Is Where Security Breaks",
       "type": "article",
